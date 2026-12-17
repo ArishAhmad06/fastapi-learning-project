@@ -1,18 +1,20 @@
 from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, EmailStr
 
 app = FastAPI()
 
 
 students = [
-    {"std_id":1, "name":"sana", "age":22},
-    {"std_id":2, "name":"fija", "age":21},
-    {"std_id":3, "name":"mahak", "age":20},
-    ]
+    {"std_id":1, "name":"sana", "age":22, "email":"sana123@gmail.com"},
+    {"std_id":2, "name":"fija", "age":21,  "email":"akhtarfija0987@gmail.com"},
+    {"std_id":3, "name":"mahak", "age":20, "email":"mahak07@gmail.com"},
+    {"std_id":4, "name":"tanishka", "age":21, "email":"tanishka@gmail.com"}
+]
 
 class Student(BaseModel):
-    name:str
-    age:int
+    name:str = Field(min_length=3, max_length=30)
+    age:int = Field(gt=0, le=100)
+    email: EmailStr
 
 ## base endpoint
 @app.get("/")
@@ -136,3 +138,16 @@ def delete_student(id:int):
              status_code = 500,
              detail = "Unable to update student"
                 )
+
+## fastapi instasllation and setup
+## get - get endpint
+## post - create student
+## put - update by id
+## get - student by id 
+## delete - delete by id 
+## pydantic basemodel
+## HTTPException(404,500)
+# try-except
+
+## next topic = advanced pydantic validation 
+## emailstr - Email validation
