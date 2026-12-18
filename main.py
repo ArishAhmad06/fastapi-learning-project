@@ -1,20 +1,33 @@
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, status
 from pydantic import BaseModel, Field, EmailStr
 
 app = FastAPI()
 
 
 students = [
-    {"std_id":1, "name":"sana", "age":22, "email":"sana123@gmail.com"},
-    {"std_id":2, "name":"fija", "age":21,  "email":"akhtarfija0987@gmail.com"},
-    {"std_id":3, "name":"mahak", "age":20, "email":"mahak07@gmail.com"},
-    {"std_id":4, "name":"tanishka", "age":21, "email":"tanishka@gmail.com"}
+    {"std_id":1, "name":"sana", "age":22, "enrollment_no":"LNC123","email":"sana123@gmail.com", "password":"1234" },
 ]
 
 class Student(BaseModel):
     name:str = Field(min_length=3, max_length=30)
     age:int = Field (gt=0,le=100)
+    enrollment_no:str
     email: EmailStr
+    password: str
+
+class StudentResponse(BaseModel):
+     std_id:int
+     name:str
+     age:int
+     enrollment_no:str
+     email: EmailStr
+
+class StudentCreate(BaseModel):
+    name:str
+    age:int
+    enrollment_no:str
+    email: EmailStr
+
 
 ## base endpoint
 @app.get("/")
@@ -29,7 +42,7 @@ def home():
             )
 
 ## get students 
-@app.get("/students")
+@app.get("/students", response_model=list[StudentResponse], status_code=status.HTTP_200_OK)
 def get_students():
     try:
         return students
@@ -44,7 +57,7 @@ def get_students():
 
 
 # get student by Id
-@app.get("/students/{id}")
+@app.get("/students/{id}" ,response_model=StudentResponse)
 def get_student(id: int):
     try:
         for student in students:
@@ -65,14 +78,18 @@ def get_student(id: int):
         )
 
 ## create new Student
-@app.post("/students")
-def create_students(student: Student):
+@app.post("/students/create", response_model=StudentCreate)
+def create_students(student: StudentCreate):
 
     try:
+
         new_student = {
                 "std_id":len(students) + 1,
                 "name":student.name,
-                "age": student.age
+                "age": student.age,
+                "enrollment_no":student.enrollment_no,
+                "email":student.email,
+                "password":student.password
             }
         students.append(new_student)
         return {
@@ -96,6 +113,9 @@ def update_student(id:int, student: Student):
           
                     exist_std["name"] = student.name
                     exist_std["age"] =  student.age
+                    exist_std["enrollment_no"] =  student.enrollment_no
+                    exist_std["email"] =  student.email
+                    exist_std["password"] =  student.password
                     return  {
                         "message": "student updated successfully",
                         "student":exist_std
