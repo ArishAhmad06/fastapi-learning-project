@@ -13,7 +13,7 @@ students = [
 
 class Student(BaseModel):
     name:str = Field(min_length=3, max_length=30)
-    age:int = Field(gt=0, le=100)
+    age:int = Field (gt=0,le=100)
     email: EmailStr
 
 ## base endpoint
@@ -151,3 +151,4 @@ def delete_student(id:int):
 
 ## next topic = advanced pydantic validation 
 ## emailstr - Email validation
+## responce_model = 
