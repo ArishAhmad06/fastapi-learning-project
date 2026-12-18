@@ -15,6 +15,13 @@ class Student(BaseModel):
     email: EmailStr
     password: str
 
+class StudentCreate(BaseModel):
+    name:str
+    age:int
+    enrollment_no:str
+    email: EmailStr
+    password:str
+
 class StudentResponse(BaseModel):
      std_id:int
      name:str
@@ -22,12 +29,9 @@ class StudentResponse(BaseModel):
      enrollment_no:str
      email: EmailStr
 
-class StudentCreate(BaseModel):
-    name:str
-    age:int
-    enrollment_no:str
-    email: EmailStr
-
+class StudentCreateResponse(BaseModel):
+     message:str
+     Student:StudentResponse
 
 ## base endpoint
 @app.get("/")
@@ -78,13 +82,15 @@ def get_student(id: int):
         )
 
 ## create new Student
-@app.post("/students/create", response_model=StudentCreate)
+@app.post("/students/create", response_model=StudentCreateResponse)
 def create_students(student: StudentCreate):
 
     try:
 
+        new_id = max((s["std_id"] for s in students), default=0)+1
+
         new_student = {
-                "std_id":len(students) + 1,
+                "std_id":new_id,
                 "name":student.name,
                 "age": student.age,
                 "enrollment_no":student.enrollment_no,
@@ -171,4 +177,4 @@ def delete_student(id:int):
 
 ## next topic = advanced pydantic validation 
 ## emailstr - Email validation
-## responce_model = 
+## responce_model = provide response structure data
