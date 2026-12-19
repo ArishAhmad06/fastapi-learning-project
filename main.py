@@ -1,5 +1,6 @@
 from fastapi import FastAPI, HTTPException, status
 from pydantic import BaseModel, Field, EmailStr
+from typing import Optional
 
 app = FastAPI()
 
@@ -52,6 +53,19 @@ def get_students():
     except Exception as e:
         handle_exception(e)
 
+# get student by name
+@app.get("/students/search")
+def search_student(name: str):
+    result = [
+        student for student in students
+        if name.lower() in student["name"].lower()
+    ]
+    return {
+        "search": name,
+        "students": result,
+    }
+
+# get student by Id
 @app.get("/students/{id}", response_model=StudentResponse)
 def get_student(id: int):
     try:
@@ -66,6 +80,27 @@ def get_student(id: int):
         raise
     except Exception as e:
         handle_exception(e)
+
+
+# get student by age
+@app.get("/students")
+def get_students_by_age(age:Optional[int]= None):
+
+    if age is None:
+         return {
+            "message": "Please provide age"
+         }
+    result = [
+        student for student in students 
+        if student["age"] == age
+        ]
+
+    return {
+        "age" :age,
+        "total_students":len(result),
+        "students":result
+    }
+
 
 @app.post("/students/create", response_model=StudentCreateResponse)
 def create_students(student: StudentCreate):
@@ -143,4 +178,8 @@ def delete_student(id: int):
 ## next topic = advanced pydantic validation
 ## emailstr - Email validation
 ## responce_model = provide response structure data
-## Query parameter
+## Query parameter = ? = query parameter ki beginning
+
+# Get == /students?arish+ahmad&age=21
+# path -- /students/5
+## query -- /students?age=5
